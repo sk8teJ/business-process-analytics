@@ -6,6 +6,8 @@ from datetime import datetime, timedelta, timezone
 import psycopg
 from dotenv import load_dotenv
 
+from process_stages import ORDER_STATUSES, PAYMENT_STATUSES, build_process_stages
+
 load_dotenv(override=False)
 random.seed(42)
 
@@ -183,7 +185,7 @@ def generate_data(confirm=False):
                 )[0]
 
                 order_status = random.choices(
-                    ["delivered", "shipped", "processing", "new", "cancelled"],
+                    ORDER_STATUSES,
                     weights=[70, 10, 8, 6, 6],
                 )[0]
 
@@ -245,12 +247,14 @@ def generate_data(confirm=False):
                     )
 
                 payment_status = random.choices(
-                    ["successful", "pending", "failed"],
+                    PAYMENT_STATUSES,
                     weights=[88, 7, 5],
                 )[0]
 
                 if order_status == "cancelled":
                     payment_status = "failed"
+                elif order_status in ("shipped", "delivered"):
+                    payment_status = "successful"
 
                 payment_date = (
                     order_date + timedelta(minutes=random.randint(1, 60))
@@ -325,16 +329,10 @@ def generate_data(confirm=False):
 
                 current_time = order_date
 
-                stages = [
-                    ("Sales", "Order registration"),
-                    ("Payment", "Payment processing"),
-                    ("Warehouse", "Order picking"),
-                ]
-
-                if order_status != "cancelled":
-                    stages.append(("Delivery", "Order delivery"))
-
-                for department, event_type in stages:
+                for department, event_type, event_status in build_process_stages(
+                    order_status,
+                    payment_status,
+                ):
                     min_minutes, max_minutes = DURATION_RANGES[department]
 
                     duration = timedelta(
@@ -344,19 +342,8 @@ def generate_data(confirm=False):
                     started_at = current_time
                     completed_at = started_at + duration
 
-                    if (
-                        order_status in ("new", "processing")
-                        and department == "Warehouse"
-                    ):
-                        event_status = "in_progress"
+                    if event_status == "in_progress":
                         completed_at = None
-                    elif (
-                        order_status == "cancelled"
-                        and department == "Payment"
-                    ):
-                        event_status = "failed"
-                    else:
-                        event_status = "completed"
 
                     cur.execute(
                         """

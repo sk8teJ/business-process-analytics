@@ -9,7 +9,6 @@
   <img alt="Pandas" src="https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white">
   <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white">
   <img alt="Plotly" src="https://img.shields.io/badge/Plotly-3F4F75?style=flat-square&logo=plotly&logoColor=white">
-  <img alt="Educational project" src="https://img.shields.io/badge/Project-Educational-64748B?style=flat-square">
 </p>
 
 Решение для анализа бизнес-процессов интернет-магазина. Система объединяет PostgreSQL, SQL-аналитику и интерактивный дашборд на Python и Streamlit.
@@ -281,7 +280,7 @@ pip install -r requirements-dev.txt
 pytest -q
 ```
 
-GitHub Actions автоматически проверяет Python-синтаксис, запускает unit-тесты, поднимает PostgreSQL 17, создаёт схему, генерирует синтетические данные и выполняет все три SQL-запроса. Это проверяет воспроизводимость учебного стенда, но не является нагрузочным тестированием.
+GitHub Actions автоматически проверяет Python-синтаксис, запускает unit-тесты, поднимает PostgreSQL 17, создаёт схему, генерирует синтетические данные и выполняет все три SQL-запроса. Это проверяет воспроизводимость демонстрационного стенда, но не является нагрузочным тестированием.
 
 ## Состав решения
 

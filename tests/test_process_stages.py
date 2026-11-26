@@ -1,6 +1,10 @@
 import pytest
+from datetime import datetime, timedelta
 
-from scripts.process_stages import build_process_stages
+from scripts.process_stages import (
+    build_process_stages,
+    build_shipment_schedule,
+)
 
 
 @pytest.mark.parametrize(
@@ -82,3 +86,56 @@ def test_build_process_stages_rejects_invalid_state_combinations(
 ):
     with pytest.raises(ValueError):
         build_process_stages(order_status, payment_status)
+
+
+@pytest.mark.parametrize("order_status", ["new", "processing", "cancelled"])
+def test_build_shipment_schedule_omits_orders_that_have_not_shipped(
+    order_status,
+):
+    assert build_shipment_schedule(
+        order_status, datetime(2025, 1, 1)
+    ) is None
+
+
+def test_build_shipment_schedule_for_shipped_order_has_no_delivery_timestamp(
+    monkeypatch,
+):
+    monkeypatch.setattr("scripts.process_stages.random.randint", lambda *_: 2)
+    monkeypatch.setattr(
+        "scripts.process_stages.random.choice", lambda values: values[0]
+    )
+    order_date = datetime(2025, 1, 1)
+
+    schedule = build_shipment_schedule("shipped", order_date)
+
+    assert schedule == (
+        order_date + timedelta(hours=2),
+        order_date + timedelta(hours=2, days=2),
+        None,
+        "in_transit",
+    )
+
+
+def test_build_shipment_schedule_for_delivered_order_has_consistent_timestamps(
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        "scripts.process_stages.random.randint",
+        lambda *_: 2,
+    )
+    monkeypatch.setattr("scripts.process_stages.random.random", lambda: 0.0)
+    order_date = datetime(2025, 1, 1)
+
+    schedule = build_shipment_schedule("delivered", order_date)
+
+    assert schedule is not None
+    shipped_at, promised_at, delivered_at, status = schedule
+    assert shipped_at == order_date + timedelta(hours=2)
+    assert promised_at == shipped_at + timedelta(days=2)
+    assert delivered_at == promised_at + timedelta(hours=2)
+    assert status == "delayed"
+
+
+def test_build_shipment_schedule_rejects_unknown_order_status():
+    with pytest.raises(ValueError, match="Unsupported order status"):
+        build_shipment_schedule("unknown", datetime(2025, 1, 1))

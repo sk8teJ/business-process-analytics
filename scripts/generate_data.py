@@ -6,7 +6,12 @@ from datetime import datetime, timedelta, timezone
 import psycopg
 from dotenv import load_dotenv
 
-from process_stages import ORDER_STATUSES, PAYMENT_STATUSES, build_process_stages
+from process_stages import (
+    ORDER_STATUSES,
+    PAYMENT_STATUSES,
+    build_process_stages,
+    build_shipment_schedule,
+)
 
 load_dotenv(override=False)
 random.seed(42)
@@ -278,33 +283,17 @@ def generate_data(confirm=False):
                     ),
                 )
 
-                if order_status != "cancelled":
-                    shipped_at = order_date + timedelta(
-                        hours=random.randint(2, 48)
-                    )
-
-                    promised_at = shipped_at + timedelta(
-                        days=random.randint(2, 5)
-                    )
-
-                    if order_status == "delivered":
-                        is_delayed = random.random() < 0.18
-                        delivered_at = promised_at + timedelta(
-                            hours=random.randint(2, 48)
-                            if is_delayed
-                            else -random.randint(1, 36)
-                        )
-                        delivery_status = (
-                            "delayed" if is_delayed else "delivered"
-                        )
-                    elif order_status == "shipped":
-                        delivered_at = None
-                        delivery_status = random.choice(
-                            ["in_transit", "delayed"]
-                        )
-                    else:
-                        delivered_at = None
-                        delivery_status = "waiting"
+                shipment_schedule = build_shipment_schedule(
+                    order_status,
+                    order_date,
+                )
+                if shipment_schedule is not None:
+                    (
+                        shipped_at,
+                        promised_at,
+                        delivered_at,
+                        delivery_status,
+                    ) = shipment_schedule
 
                     cur.execute(
                         """

@@ -20,10 +20,11 @@
 
 ## Навигация
 
-- [Key Features](#key-features)
-- [Database Structure](#database-structure)
-- [SQL Analytics](#sql-analytics)
-- [Quick Start](#quick-start-with-docker-compose)
+- [Основные возможности](#основные-возможности)
+- [Структура базы данных](#структура-базы-данных)
+- [SQL-аналитика](#sql-аналитика)
+- [Быстрый запуск](#быстрый-запуск-через-docker-compose)
+- [Тесты и непрерывная интеграция](#тесты-и-непрерывная-интеграция)
 
 
 ## Обзор дашборда

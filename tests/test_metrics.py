@@ -63,3 +63,13 @@ def test_automation_roi_requires_positive_period():
             selected_days=0,
             implementation_cost=10000,
         )
+
+
+@pytest.mark.parametrize("returned,total", [(12, 10), (1, 0)])
+def test_return_rate_rejects_inconsistent_counts(returned, total):
+    with pytest.raises(ValueError, match="Returned orders cannot exceed total orders"):
+        calculate_return_rate(returned, total)
+
+
+def test_return_rate_all_orders_returned():
+    assert calculate_return_rate(10, 10) == 100.0

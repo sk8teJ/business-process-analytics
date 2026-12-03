@@ -1,5 +1,7 @@
 """Pure calculation helpers for dashboard business metrics."""
 
+from math import isfinite
+
 
 def calculate_return_rate(returned_orders: int, total_orders: int) -> float:
     """Return the percentage of orders with at least one return request."""
@@ -27,6 +29,10 @@ def calculate_automation_roi(
     This is a scenario model, not a measured financial result. The selected
     period is annualized using a 365-day year.
     """
+    values = (completed_events, average_duration_minutes, automation_share_percent,
+              time_reduction_percent, hourly_cost, selected_days, implementation_cost)
+    if not all(isfinite(value) for value in values):
+        raise ValueError("ROI inputs must be finite.")
     if completed_events < 0:
         raise ValueError("Completed event count cannot be negative.")
     if average_duration_minutes < 0 or hourly_cost < 0 or implementation_cost < 0:

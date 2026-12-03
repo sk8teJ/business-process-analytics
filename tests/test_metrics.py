@@ -73,3 +73,17 @@ def test_return_rate_rejects_inconsistent_counts(returned, total):
 
 def test_return_rate_all_orders_returned():
     assert calculate_return_rate(10, 10) == 100.0
+
+
+@pytest.mark.parametrize("field", [
+    "completed_events", "average_duration_minutes", "automation_share_percent",
+    "time_reduction_percent", "hourly_cost", "selected_days", "implementation_cost",
+])
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_automation_roi_rejects_nonfinite_inputs(field, value):
+    inputs = dict(completed_events=100, average_duration_minutes=30,
+                  automation_share_percent=50, time_reduction_percent=20,
+                  hourly_cost=600, selected_days=30, implementation_cost=10000)
+    inputs[field] = value
+    with pytest.raises(ValueError, match="ROI inputs must be finite"):
+        calculate_automation_roi(**inputs)
